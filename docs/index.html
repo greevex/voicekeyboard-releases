@@ -144,11 +144,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
         «Голосовые заметки»: записи встреч и диктофона — в текст, итоги и задачи. «Стенограф»: встреча — в текст
         с говорящими по именам и итоги в нужном формате. Распознаёт прямо на вашем устройстве, облако — по желанию.</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/greevex/voicekeyboard-releases/releases/download/windows/VoiceKeyboard-Windows.zip">
+        <a class="btn primary" data-dl="win" href="https://github.com/greevex/voicekeyboard-releases/releases/tag/windows">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7H3zm8.4 1.2L21 21v-8.4h-9.6zm0-15.4v7.2H21V3z"/></svg>
           <span><b>Скачать для Windows</b><small>Windows 10/11 · zip</small></span>
         </a>
-        <a class="btn" href="https://github.com/greevex/voicekeyboard-releases/releases/latest/download/VoiceKeyboard.apk">
+        <a class="btn" data-dl="apk" href="https://github.com/greevex/voicekeyboard-releases/releases/latest">
           <svg viewBox="0 0 24 24" fill="#3ddc84" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
           <span><b>Скачать для Android</b><small>Android 8+ · APK</small></span>
         </a>
@@ -256,7 +256,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
             <li>Если Windows предупредит — «Подробнее» → «Выполнить в любом случае»: программа не подписана.</li>
           </ol>
           <p class="note">Переносная версия: настройки, ключ и заметки — в папке data рядом с программой. Обновляется сама — докачивает только изменившиеся файлы, модели заново не качаются.</p>
-          <a class="btn primary" href="https://github.com/greevex/voicekeyboard-releases/releases/download/windows/VoiceKeyboard-Windows.zip">
+          <a class="btn primary" data-dl="win" href="https://github.com/greevex/voicekeyboard-releases/releases/tag/windows">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>
             <span><b>Скачать zip</b><small id="win-meta">x64 · около 250 МБ</small></span>
           </a>
@@ -270,7 +270,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
             <li>Кнопке микрофона поверх приложений нужны «Специальные возможности» — приложение проведёт по шагам.</li>
           </ol>
           <p class="note">Дальше приложение обновляется само — когда вы не диктуете.</p>
-          <a class="btn primary" href="https://github.com/greevex/voicekeyboard-releases/releases/latest/download/VoiceKeyboard.apk">
+          <a class="btn primary" data-dl="apk" href="https://github.com/greevex/voicekeyboard-releases/releases/latest">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>
             <span><b>Скачать APK</b><small id="apk-meta">около 25 МБ</small></span>
           </a>
@@ -289,7 +289,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
 </footer>
 
 <script>
-// live sizes and dates of the builds from the releases (the links work without it)
+// the current files of the builds: links straight to them (their names carry version and commit), sizes, dates;
+// without the API the buttons lead to the release pages, where the file is the only one
 (function () {
   var mb = function (b) { return b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' ГБ' : Math.round(b / 1e6) + ' МБ'; };
   var day = function (s) { return new Date(s).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
@@ -300,15 +301,19 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
       all.forEach(function (rel) {
         if (rel.draft || rel.prerelease) return;
         (rel.assets || []).forEach(function (a) {
-          if (a.name === 'VoiceKeyboard.apk' && /^android-\d+$/.test(rel.tag_name) &&
+          if (/-android\.apk$/.test(a.name) && /^android-\d+$/.test(rel.tag_name) &&
               (!apk || +rel.tag_name.slice(8) > +apk.rel.tag_name.slice(8))) apk = { rel: rel, a: a };
-          if (a.name === 'VoiceKeyboard-Windows.zip') win = { rel: rel, a: a };
+          if (rel.tag_name === 'windows' && /\.zip$/.test(a.name)) win = { rel: rel, a: a };
         });
       });
       var show = function (x, meta, ver, base) {
         if (!x) return;
+        document.querySelectorAll('[data-dl="' + (meta === 'win-meta' ? 'win' : 'apk') + '"]').forEach(function (b) {
+          b.href = x.a.browser_download_url;
+          b.title = x.a.name;
+        });
         document.getElementById(meta).textContent = base + mb(x.a.size);
-        document.getElementById(ver).textContent = (x.rel.name || '') + ' · ' + day(x.a.updated_at || x.rel.published_at);
+        document.getElementById(ver).textContent = x.a.name + ' · ' + day(x.a.updated_at || x.rel.published_at);
       };
       show(win, 'win-meta', 'win-ver', 'x64 · ');
       show(apk, 'apk-meta', 'apk-ver', '');
